@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c4a1e">
+<title>SRR — Superworm Department</title>
+<style>
+:root{
+  --brand:#7c4a1e;--brand-dk:#5c3413;--brand-lt:#fbf1e6;
+  --bg:#f0f2f5;--surface:#fff;--border:#dde1e7;--text:#050505;--muted:#65676b;
+  --green:#1a7f37;--green-bg:#e6f4ea;--red:#d93025;--red-bg:#fdecea;--amber:#b45309;--amber-bg:#fff4e6;--blue:#1877f2;--blue-bg:#e7f3ff;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans','Noto Sans Myanmar','Myanmar Text',Padauk,Arial,sans-serif;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh}
+input,select,button,textarea{font-family:var(--font);font-size:16px}
+.my{font-size:.86em;color:var(--muted);font-weight:500}
+
+.nav{background:var(--brand);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:sticky;top:0;z-index:300;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.nav-logo{display:flex;align-items:center;gap:9px;color:#fff;min-width:0}
+.nav-logo>div{min-width:0}
+.nav-ico{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.nav-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-sub{font-size:10.5px;color:rgba(255,255,255,.8)}
+#sync-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer;white-space:nowrap;flex-shrink:0}
+
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:center;gap:2px;padding:0 8px;position:sticky;top:52px;z-index:290}
+.tab{padding:10px 14px;border:none;background:transparent;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;gap:5px}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tab small{display:none}
+
+.main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);min-width:0}
+.card-title{font-size:15px;font-weight:800;margin-bottom:10px;line-height:1.3}
+.card-title .my{display:block;font-size:12px}
+.flabel{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:10px 0 5px}
+.flabel .my{text-transform:none;letter-spacing:0}
+.finput{width:100%;min-width:0;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);outline:none}
+.finput:focus{border-color:var(--brand);background:#fff}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.btn{border:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.btn.brand{background:var(--brand);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45}
+
+/* progress banner */
+.banner{border-radius:var(--r);padding:10px 12px;margin-bottom:12px;border:2px solid var(--border);background:var(--surface)}
+.banner.todo{border-color:#f7b928;background:#fff8e6}
+.banner.done{border-color:#42b72a;background:#eefbea}
+.banner b{font-size:14px}
+.banner .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.bar{height:8px;background:#e4e6eb;border-radius:6px;overflow:hidden;margin-top:7px}
+.bar div{height:8px;background:#42b72a}
+.issue-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ichip{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--red-bg);color:var(--red);border:1px solid #f5c2bd}
+
+/* group cards */
+.grp{border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);margin-bottom:8px;overflow:hidden}
+.grp.done{border-color:#42b72a}
+.grp.bad{border-color:var(--red)}
+.grp.open{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.grp-head{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.grp.done .grp-head{background:#f6fff4}
+.grp.bad .grp-head{background:#fff6f5}
+.grp-num{width:36px;height:36px;border-radius:50%;background:var(--brand-lt);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.grp.done .grp-num{background:#42b72a;color:#fff}
+.grp.bad .grp-num{background:var(--red);color:#fff}
+.grp-name{font-weight:800;font-size:15px}
+.grp-sum{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp-chev{margin-left:auto;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.grp.open .grp-chev{transform:rotate(180deg)}
+.grp-body{display:none;padding:4px 12px 14px;border-top:1px solid var(--border)}
+.grp.open .grp-body{display:block}
+
+.q{padding:9px 0;border-bottom:1px dashed var(--border)}
+.q:last-of-type{border-bottom:none}
+.q-t{font-size:14px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.q-t .my{display:block;font-size:12px}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.yn.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.yn button{border:2px solid var(--border);background:var(--surface);border-radius:8px;padding:9px 4px;font-size:14px;font-weight:800;cursor:pointer;line-height:1.2;color:var(--muted)}
+.yn button small{display:block;font-size:11px;font-weight:500}
+.yn button.on.good{background:var(--green-bg);border-color:#42b72a;color:var(--green)}
+.yn button.on.bad{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.yn button.on.mid{background:var(--amber-bg);border-color:#f59f00;color:var(--amber)}
+.spoon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.spoon button{border:2px solid var(--border);background:var(--surface);border-radius:8px;padding:7px 4px;font-weight:800;cursor:pointer;color:var(--muted);font-size:13px;line-height:1.2}
+.spoon button small{display:block;font-size:10.5px;font-weight:500}
+.spoon button.on{background:var(--brand-lt);border-color:var(--brand);color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);font-size:22px;font-weight:800;cursor:pointer;flex-shrink:0}
+.stepper input{text-align:center;font-weight:800;font-size:18px}
+.grp-foot{display:flex;gap:8px;margin-top:12px}
+.grp-foot .btn{flex:1}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.cal-head b{font-size:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-dow{font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;padding:2px 0}
+.cal-day{min-height:58px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);padding:4px;cursor:pointer;position:relative;min-width:0}
+.cal-day.other{opacity:.35}
+.cal-day.today{border-color:var(--brand)}
+.cal-day.sel{background:var(--brand-lt);border-color:var(--brand)}
+.cal-n{font-size:13px;font-weight:800}
+.cal-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.cal-dot{font-size:10px;font-weight:800;border-radius:6px;padding:0 4px;line-height:15px}
+.d-task{background:var(--blue-bg);color:var(--blue)}
+.d-note{background:#fff3cd;color:#856404}
+.d-ok{background:var(--green-bg);color:var(--green)}
+.d-bad{background:var(--red-bg);color:var(--red)}
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.task:last-child{border-bottom:none}
+.task input[type=checkbox]{width:22px;height:22px;flex-shrink:0;margin-top:1px;accent-color:var(--green)}
+.task-t{flex:1;min-width:0;font-size:14px;line-height:1.35;word-wrap:break-word}
+.task.done .task-t{text-decoration:line-through;color:var(--muted)}
+.task-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.task-del{background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;padding:2px 4px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--blue-bg);color:var(--blue);margin-right:4px}
+
+/* tables / graphs */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f8f9fa;padding:7px 6px;font-size:10.5px;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap;text-align:center}
+td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center}
+td.l,th.l{text-align:left}
+.ok{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}.na{color:#ccc}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:6px 12px;border-radius:16px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--brand-lt);border-color:var(--brand);color:var(--brand)}
+.gbox{background:var(--bg);border-radius:8px;padding:10px;margin-bottom:10px}
+.gbox-t{font-size:12.5px;font-weight:800;margin-bottom:6px}
+.gcw{position:relative;height:250px}
+.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+.hist-day{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.hist-day summary{padding:10px 12px;cursor:pointer;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+.hist-day summary::-webkit-details-marker{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:all .25s;z-index:999;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:700px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .nav-sub{display:none}
+  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;padding:0 0 env(safe-area-inset-bottom,0px);gap:0;border-top:1px solid var(--border);border-bottom:none;box-shadow:0 -2px 8px rgba(0,0,0,.08);z-index:400}
+  .tab{flex:1;min-width:0;flex-direction:column;gap:1px;padding:7px 2px 6px;font-size:11px;border-bottom:none;border-top:3px solid transparent;line-height:1.15}
+  .tab.active{border-top-color:var(--brand);background:var(--brand-lt)}
+  .tab .ti{font-size:19px}
+  .tab small{display:block;font-size:9px;font-weight:500;color:var(--muted)}
+  .main{padding:10px 8px}
+  .card{padding:11px}
+  .cal-day{min-height:50px;padding:3px}
+  .cal-dot{font-size:9px;padding:0 3px}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-ico">🪱</div>
+    <div>
+      <div class="nav-name">Superworm Department</div>
+      <div class="nav-sub">စူပါပိုး ဌာန · SRR</div>
+    </div>
+  </div>
+  <span id="sync-pill" onclick="refreshNow()">⬤ …</span>
+</nav>
+
+<div class="tabs">
+  <button type="button" class="tab active" id="tab-check" onclick="showPage('check')"><span class="ti">✅</span><span>Checklist<small>စစ်ဆေးရန်</small></span></button>
+  <button type="button" class="tab" id="tab-cal" onclick="showPage('cal')"><span class="ti">📅</span><span>Calendar<small>ပြက္ခဒိန်</small></span></button>
+  <button type="button" class="tab" id="tab-sum" onclick="showPage('sum')"><span class="ti">📊</span><span>Summary<small>အကျဉ်း</small></span></button>
+  <button type="button" class="tab" id="tab-hist" onclick="showPage('hist')"><span class="ti">🕐</span><span>History<small>မှတ်တမ်း</small></span></button>
+</div>
+
+<div class="main">
+
+<!-- ══ CHECKLIST ══ -->
+<div id="page-check">
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <div class="row2">
+      <div><div class="flabel" style="margin-top:0">Your name <span class="my">· နာမည်</span></div>
+        <input class="finput" id="emp" placeholder="Name · နာမည်" autocomplete="name" oninput="setEmp(this.value)"></div>
+      <div><div class="flabel" style="margin-top:0">Date <span class="my">· ရက်စွဲ</span></div>
+        <input class="finput" id="ck-date" type="date" onchange="setCheckDate(this.value)"></div>
+    </div>
+  </div>
+
+  <div class="card" id="today-tasks-card">
+    <div class="card-title">📋 Tasks for this day <span class="my">ယနေ့ လုပ်ရန်</span></div>
+    <div id="today-tasks"></div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;gap:8px;flex-wrap:wrap">
+    <div style="font-weight:800;font-size:15px">🪱 Groups <span class="my">· အုပ်စုများ — tap to open · နှိပ်ပြီး ဖွင့်ပါ</span></div>
+  </div>
+  <div id="groups"></div>
+</div>
+
+<!-- ══ CALENDAR ══ -->
+<div id="page-cal" style="display:none">
+  <div class="card">
+    <div class="cal-head">
+      <button type="button" class="btn ghost sm" onclick="calMove(-1)">◀</button>
+      <b id="cal-title"></b>
+      <button type="button" class="btn ghost sm" onclick="calMove(1)">▶</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted)">
+      <span><span class="cal-dot d-task">2</span> tasks · လုပ်ရန်</span>
+      <span><span class="cal-dot d-note">📝</span> note · မှတ်ချက်</span>
+      <span><span class="cal-dot d-ok">✓</span> all groups checked · အားလုံးစစ်ပြီး</span>
+      <span><span class="cal-dot d-bad">⚠2</span> problems · ပြဿနာ</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="day-title"></div>
+    <div id="day-check"></div>
+
+    <div class="flabel">Tasks · what to check <span class="my">· လုပ်ရန် / စစ်ဆေးရန်</span></div>
+    <div id="day-tasks"></div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px;margin-top:8px">
+      <input class="finput" id="task-text" placeholder="New task (English or Burmese) · လုပ်ရန် အသစ်">
+      <div class="row2" style="margin-top:6px">
+        <select class="finput" id="task-group"></select>
+        <select class="finput" id="task-repeat">
+          <option value="none">Only this day · ဤနေ့သာ</option>
+          <option value="daily">Every day · နေ့တိုင်း</option>
+          <option value="weekly">Every week · အပတ်တိုင်း</option>
+          <option value="monthly">Every month · လတိုင်း</option>
+        </select>
+      </div>
+      <button type="button" class="btn brand" style="width:100%;margin-top:6px" onclick="addTask()">➕ Add task · ထည့်ရန်</button>
+    </div>
+
+    <div class="flabel">Notes for this day <span class="my">· ဤနေ့ မှတ်ချက်</span></div>
+    <textarea class="finput" id="day-note" rows="4" placeholder="Notes (English or Burmese) · မှတ်ချက်"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px">
+      <span id="note-meta" style="font-size:11px;color:var(--muted)"></span>
+      <button type="button" class="btn green sm" onclick="saveNote()">💾 Save note · သိမ်းရန်</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUMMARY ══ -->
+<div id="page-sum" style="display:none">
+  <div class="card">
+    <div class="card-title">📊 Latest check of each group <span class="my">အုပ်စုတစ်ခုချင်း နောက်ဆုံး စစ်ဆေးချက်</span></div>
+    <div class="tbl-wrap" id="sum-table"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Graphs <span class="my">ဂရပ်</span></div>
+    <div id="graphs"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚙️ Settings <span class="my">ဆက်တင်</span></div>
+    <div class="flabel" style="margin-top:0">Group names (one per line) <span class="my">· အုပ်စု အမည်များ (တစ်ကြောင်းလျှင် တစ်ခု)</span></div>
+    <textarea class="finput" id="set-groups" rows="6"></textarea>
+    <div class="flabel">Google Sheet link <span class="my">· ချိတ်ဆက်ရန်</span></div><input class="finput" id="set-url" placeholder="https://script.google.com/…/exec">
+    <button type="button" class="btn brand" style="width:100%;margin-top:10px" onclick="saveSettings()">💾 Save settings · သိမ်းရန်</button>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div id="page-hist" style="display:none">
+  <div class="card">
+    <div class="card-title">🕐 Checklist history <span class="my">စစ်ဆေးမှု မှတ်တမ်း</span></div>
+    <div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" class="btn ghost sm" onclick="exportCSV()">⬇ CSV</button></div>
+    <div id="hist"></div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ═════════════════════════════════════════════════════════════
+// SRR — Superworm Department
+//  ✅ Checklist: each group every day — born, size, racks/trays, food, flies,
+//     rotten cactus, enough eggs, mold, dead worms, condition
+//  📅 Calendar: tasks (one day / every day / week / month) and notes
+//  📊 Summary + graphs · 🕐 History
+// Works offline on the phone; syncs with the Google Sheet (Code.gs).
+// ═════════════════════════════════════════════════════════════
+var SHEET_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbznnAnKFPuqlEE7d1Ey5FwSZ5fWiXoWoIgkVWWQiE2oXgrt-0bghD6i5iE0SELmvsVa/exec';          // paste the Apps Script /exec link here, or in ⚙️ Settings
+var APP_VERSION = '2026-12-16d';
+var POLL_MS = 30000;
+
+var QUESTIONS = [
+  { k:'flies',  en:'Any flies?',           my:'ယင်ကောင် ရှိပါသလား',            bad:'yes', opts:[['yes','Yes','ရှိ'],['no','No','မရှိ']] },
+  { k:'cactus', en:'Any rotten cactus?',   my:'ပုပ်နေသော ရှားစောင်း ရှိပါသလား', bad:'yes', opts:[['yes','Yes','ရှိ'],['no','No','မရှိ']] },
+  { k:'eggs',   en:'Enough eggs?',         my:'ဥ လုံလောက်ပါသလား',              bad:'no',  opts:[['yes','Yes','လုံလောက်'],['no','No','မလုံလောက်']] },
+  { k:'mold',   en:'Any mold?',            my:'မှို ရှိပါသလား',                  bad:'yes', opts:[['yes','Yes','ရှိ'],['no','No','မရှိ']] },
+  { k:'dead',   en:'Any dead worms?',      my:'သေနေသော ပိုး ရှိပါသလား',         bad:'yes', opts:[['yes','Yes','ရှိ'],['no','No','မရှိ']] },
+  { k:'cond',   en:'Is the group in good condition?', my:'အုပ်စု အခြေအနေ ကောင်းပါသလား', bad:'bad', mid:'ok', opts:[['good','Good','ကောင်း'],['ok','OK','သင့်'],['bad','Bad','ဆိုး']] }
+];
+var ISSUE_LBL = { flies:['Flies','ယင်ကောင်'], cactus:['Rotten cactus','ရှားစောင်းပုပ်'], eggs:['Not enough eggs','ဥမလုံလောက်'], mold:['Mold','မှို'], dead:['Dead worms','သေပိုး'], cond:['Bad condition','အခြေအနေဆိုး'] };
+var SPOONS = [['1','#1','ဇွန်း #1'],['2','#2','ဇွန်း #2'],['3','#3','ဇွန်း #3']];
+var SIZES = ['0','1','2','3','4'];                     // worm size #0 – #4
+var TRAYS_PER_RACK = 11;
+function spoonLbl(v){ return /^[123]$/.test(String(v)) ? '#'+v : String(v||''); }
+// "3, 4" · "3-5" · "3 4 7" → [3,4] · [3,4,5] · [3,4,7]
+function parseRacks(t){
+  var out={}; String(t||'').replace(/\s*[-–]\s*/g,'-').split(/[,\s/&+]+/).forEach(function(part){
+    var m=part.match(/^#?(\d+)\s*[-–]\s*#?(\d+)$/);
+    if(m){ var a=+m[1], b=+m[2]; if(b<a){ var x=a; a=b; b=x; } if(b-a<60) for(var i=a;i<=b;i++) out[i]=1; return; }
+    var n=part.replace(/^#/,''); if(/^\d+$/.test(n)) out[+n]=1;
+  });
+  return Object.keys(out).map(Number).sort(function(a,b){ return a-b; });
+}
+function ageTxt(born, on){
+  if(!born || !/^\d{4}-\d{2}-\d{2}$/.test(born)) return '';
+  var d=Math.round((pd(on)-pd(born))/864e5); if(d<0) return '';
+  var w=Math.floor(d/7); return d+' days · '+w+' wk'+(w===1?'':'s');
+}
+var DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var DOW_MY = ['တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ','တနင်္ဂနွေ'];
+var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+var DB, ME = '', CK_DATE = '', CAL_Y, CAL_M, CAL_SEL = '', OPEN_G = '', lastMod = '', SENDING = false, GR_DAYS = 30, GR_CHARTS = [], GR_LOADING = null;
+
+// ── basics ───────────────────────────────────────────────────
+function pad(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function pd(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(s,n){ var d=pd(s); d.setDate(d.getDate()+n); return ymd(d); }
+function dowIdx(s){ return (pd(s).getDay()+6)%7; }           // Mon = 0
+function niceDate(s){ var d=pd(s); return DOW[dowIdx(s)]+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3)+' '+d.getFullYear(); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function nowTs(){ var d=new Date(); return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); },2400); }
+function sheetUrl(){ return (DB.settings.url || SHEET_URL_DEFAULT || '').trim(); }
+
+// ── local data ───────────────────────────────────────────────
+function defaultGroups(){ var g=[]; for(var i=1;i<=15;i++) g.push('Group '+i); return g; }
+function load(){
+  var d=null; try{ d=JSON.parse(lsGet('srr_sw_db')||'null'); }catch(e){}
+  d=d||{};
+  d.checks=d.checks||{}; d.tasks=d.tasks||{}; d.notes=d.notes||{}; d.pending=d.pending||[];
+  d.settings=d.settings||{}; if(!d.settings.groups||!d.settings.groups.length) d.settings.groups=defaultGroups();
+  if(d.settings.unit===undefined) d.settings.unit='boxes';
+  return d;
+}
+function save(){ lsSet('srr_sw_db', JSON.stringify(DB)); }
+function groups(){ return DB.settings.groups; }
+function gid(i){ return 'G'+(i+1); }                          // stable id: G1…G15 (names can change)
+function gname(id){ var i=parseInt(String(id).slice(1),10)-1; return groups()[i] || id; }
+
+// ── checks ───────────────────────────────────────────────────
+function ckId(date,g){ return date+'|'+g; }
+function getCk(date,g){ return DB.checks[ckId(date,g)]; }
+function lastBefore(date,g){
+  var best=null; Object.keys(DB.checks).forEach(function(k){ var c=DB.checks[k]; if(c.group===g && c.date<date && (!best || c.date>best.date)) best=c; }); return best;
+}
+function issuesOf(c){
+  if(!c) return [];
+  return QUESTIONS.filter(function(q){ return c[q.k]===q.bad; }).map(function(q){ return q.k; });
+}
+function isDone(c){ return !!c && QUESTIONS.every(function(q){ return !!c[q.k]; }); }
+function ensureCk(date,g){
+  var id=ckId(date,g), c=DB.checks[id];
+  if(!c){
+    var prev=lastBefore(date,g);
+    c=DB.checks[id]={ id:id, date:date, group:g, employee:ME, unit:'',
+      spoonSize: prev?prev.spoonSize:'', spoons: prev?prev.spoons:'', flies:'', cactus:'', eggs:'', mold:'', dead:'', deadCount:'', cond:'', notes:'', savedAt:'',
+      born: prev?prev.born||'':'', size: prev?prev.size||'':'', racks: prev?prev.racks||'':'', rackCount: prev?prev.rackCount||'':'', trays: prev?prev.trays||'':'' };
+  }
+  return c;
+}
+function setField(g,k,v){
+  if(!ME){ askName(); return; }
+  var c=ensureCk(CK_DATE,g);
+  c[k]=v; c.employee=ME; c.savedAt=nowTs();
+  if(k==='racks'){ var rl=parseRacks(v); c.racks=rl.join(', '); c.rackCount=rl.length?String(rl.length):''; c.trays=rl.length?String(rl.length*TRAYS_PER_RACK):''; }
+  queue('check', c); save();
+  renderGroup(g, true); renderBanner(); renderCalendarIfOpen();
+}
+function step(g,d){
+  var c=ensureCk(CK_DATE,g), v=parseFloat(c.spoons)||0; v=Math.max(0, Math.round((v+d)*2)/2);
+  setField(g,'spoons', v ? String(v) : '0');
+}
+function groupDone(g){
+  var c=getCk(CK_DATE,g);
+  if(!isDone(c)){ toast('⚠️ Answer all 6 questions · မေးခွန်း ၆ ခုလုံး ဖြေပါ'); return; }
+  var i=parseInt(g.slice(1),10), next=gid(i);
+  OPEN_G = (i<groups().length) ? next : '';
+  renderGroups();
+  if(OPEN_G){ var el=document.getElementById('grp-'+OPEN_G); if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+  toast('✅ '+gname(g)+' done · ပြီးပါပြီ');
+}
+function askName(){ var e=document.getElementById('emp'); showPage('check'); e.focus(); toast('⚠️ Type your name first · နာမည် အရင်ထည့်ပါ'); }
+function setEmp(v){ ME=v.trim(); lsSet('srr_sw_me', ME); }
+var FOLLOW_TODAY=true;
+function setCheckDate(v){ CK_DATE=v||today(); FOLLOW_TODAY=(CK_DATE===today()); OPEN_G=''; renderCheck(); }
+
+// ── render checklist ─────────────────────────────────────────
+function renderCheck(){ renderBanner(); renderTodayTasks(); renderGroups(); }
+function dayStats(date){
+  var n=groups().length, done=0, issues=[];
+  groups().forEach(function(_,i){ var g=gid(i), c=getCk(date,g); if(isDone(c)) done++; issuesOf(c).forEach(function(k){ issues.push({g:g,k:k}); }); });
+  return { n:n, done:done, issues:issues };
+}
+function renderBanner(){
+  var s=dayStats(CK_DATE), el=document.getElementById('banner'), all=s.done>=s.n;
+  el.className='banner '+(all?'done':'todo');
+  el.innerHTML='<b>'+(CK_DATE===today()?'Today':niceDate(CK_DATE))+': '+s.done+' of '+s.n+' groups checked</b>'+
+    '<div class="sub">'+(all?'✅ All groups checked · အုပ်စုအားလုံး စစ်ပြီး':'အုပ်စု '+(s.n-s.done)+' ခု စစ်ရန် ကျန်')+'</div>'+
+    '<div class="bar"><div style="width:'+Math.round(s.done/s.n*100)+'%"></div></div>'+
+    (s.issues.length?'<div class="issue-chips">'+s.issues.map(function(x){ return '<span class="ichip">⚠ '+esc(gname(x.g))+': '+ISSUE_LBL[x.k][0]+' · '+ISSUE_LBL[x.k][1]+'</span>'; }).join('')+'</div>':'');
+}
+function summaryLine(c){
+  if(!c){ var pv=lastBefore(CK_DATE,arguments[1]); return 'Not checked · မစစ်ရသေး'+(pv&&pv.size!==''&&pv.size!=null?' · 🪱 #'+pv.size:'')+(pv&&pv.racks?' · 🗄 R'+pv.racks:''); }
+  var p=[];
+  if(c.size!=='' && c.size!=null) p.push('🪱 #'+c.size);
+  if(c.racks) p.push('🗄 R'+c.racks+' · '+c.trays+' trays');
+  if(c.spoons!=='' && c.spoons!=null) p.push('🥄 '+c.spoons+(c.spoonSize?' × '+spoonLbl(c.spoonSize):''));
+  var iss=issuesOf(c);
+  if(iss.length) p.push('⚠ '+iss.map(function(k){ return ISSUE_LBL[k][0]; }).join(', '));
+  else if(isDone(c)) p.push('✓ All OK');
+  else p.push((QUESTIONS.filter(function(q){ return !c[q.k]; }).length)+' questions left');
+  return p.join(' · ');
+}
+function groupHtml(i){
+  var g=gid(i), c=getCk(CK_DATE,g), done=isDone(c), bad=issuesOf(c).length>0, open=OPEN_G===g;
+  var cv=c||ensureView(g);
+  var h='<div class="grp'+(done&&!bad?' done':'')+(bad?' bad':'')+(open?' open':'')+'" id="grp-'+g+'">'+
+    '<div class="grp-head" onclick="toggleGroup(\''+g+'\')"><div class="grp-num">'+(done?(bad?'⚠':'✓'):(i+1))+'</div>'+
+    '<div style="min-width:0;flex:1"><div class="grp-name">'+esc(groups()[i])+'</div><div class="grp-sum">'+esc(summaryLine(c,g))+'</div></div><span class="grp-chev">▾</span></div>';
+  if(open){
+    var rl=parseRacks(cv.racks), age=ageTxt(cv.born, CK_DATE);
+    h+='<div class="grp-body">'+
+      '<div class="q"><div class="q-t">🐣 Date born <span class="my">မွေးသည့်ရက်'+(age?' — '+age:'')+'</span></div>'+
+        '<input class="finput" type="date" value="'+esc(cv.born)+'" max="'+today()+'" onchange="setField(\''+g+'\',\'born\',this.value)"></div>'+
+      '<div class="q"><div class="q-t">🪱 Worm size <span class="my">ပိုးအရွယ်အစား #0 – #4</span></div>'+
+        '<div class="spoon" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+SIZES.map(function(z){ return '<button type="button" class="'+(String(cv.size)===z?'on':'')+'" onclick="setField(\''+g+'\',\'size\',\''+z+'\')">#'+z+'</button>'; }).join('')+'</div></div>'+
+      '<div class="q"><div class="q-t">🗄 Rack numbers <span class="my">စင်နံပါတ် (ဥပမာ 3, 4 သို့မဟုတ် 3-5) · စင်တစ်ခုလျှင် ဗန်း '+TRAYS_PER_RACK+' ခု</span></div>'+
+        '<input class="finput" inputmode="text" value="'+esc(cv.racks)+'" placeholder="e.g. 3, 4  or  3-5" onchange="setField(\''+g+'\',\'racks\',this.value)">'+
+        '<div style="margin-top:6px;font-size:13px;font-weight:800;color:'+(rl.length?'var(--brand)':'var(--muted)')+'">'+(rl.length?'= '+rl.length+' rack'+(rl.length>1?'s':'')+' × '+TRAYS_PER_RACK+' = '+(rl.length*TRAYS_PER_RACK)+' trays · ဗန်း '+(rl.length*TRAYS_PER_RACK)+' ခု':'Trays are worked out from the racks · ဗန်းအရေအတွက် အလိုအလျောက်')+'</div></div>'+
+      '<div class="q"><div class="q-t">🥄 Food — spoon # and how many spoons <span class="my">အစာ — ဇွန်းနံပါတ်နှင့် ဇွန်းအရေအတွက်</span></div>'+
+        '<div class="spoon">'+SPOONS.map(function(s){ return '<button type="button" class="'+(cv.spoonSize===s[0]?'on':'')+'" onclick="setField(\''+g+'\',\'spoonSize\',\''+s[0]+'\')">'+s[1]+'<small>'+s[2]+'</small></button>'; }).join('')+'</div>'+
+        '<div class="stepper"><button type="button" onclick="step(\''+g+'\',-0.5)">−</button><input class="finput" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(cv.spoons)+'" placeholder="0" onchange="setField(\''+g+'\',\'spoons\',this.value)"><button type="button" onclick="step(\''+g+'\',0.5)">+</button></div></div>';
+    QUESTIONS.forEach(function(q){
+      h+='<div class="q"><div class="q-t">'+q.en+'<span class="my">'+q.my+'</span></div><div class="yn'+(q.opts.length===3?' three':'')+'">'+
+        q.opts.map(function(o){
+          var on=cv[q.k]===o[0], cls=on?(' on '+(o[0]===q.bad?'bad':o[0]===q.mid?'mid':'good')):'';
+          return '<button type="button" class="'+cls+'" onclick="setField(\''+g+'\',\''+q.k+'\',\''+o[0]+'\')">'+o[1]+'<small>'+o[2]+'</small></button>';
+        }).join('')+'</div>'+
+        (q.k==='dead' && cv.dead==='yes' ? '<input class="finput" style="margin-top:6px" type="number" inputmode="numeric" min="0" value="'+esc(cv.deadCount)+'" placeholder="How many? · ဘယ်နှစ်ကောင်" onchange="setField(\''+g+'\',\'deadCount\',this.value)">' : '')+
+        '</div>';
+    });
+    h+='<div class="q"><div class="q-t">📝 Notes <span class="my">မှတ်ချက်</span></div><input class="finput" value="'+esc(cv.notes)+'" placeholder="Optional · မဖြစ်မနေ မဟုတ်" onchange="setField(\''+g+'\',\'notes\',this.value)"></div>'+
+      '<div class="grp-foot"><button type="button" class="btn green" onclick="groupDone(\''+g+'\')">✓ Done — next group · နောက်အုပ်စု</button></div></div>';
+  }
+  return h+'</div>';
+}
+// what the form shows before anything is saved: last check's born / size / racks / spoons
+function ensureView(g){
+  var prev=lastBefore(CK_DATE,g);
+  return { spoonSize: prev?prev.spoonSize:'', spoons: prev?prev.spoons:'', flies:'',cactus:'',eggs:'',mold:'',dead:'',deadCount:'',cond:'',notes:'',
+    born: prev?prev.born||'':'', size: prev?prev.size||'':'', racks: prev?prev.racks||'':'', rackCount: prev?prev.rackCount||'':'', trays: prev?prev.trays||'':'' };
+}
+function renderGroups(){
+  document.getElementById('groups').innerHTML=groups().map(function(_,i){ return groupHtml(i); }).join('');
+}
+function renderGroup(g, keepOpen){
+  var el=document.getElementById('grp-'+g); if(!el) return;
+  var i=parseInt(g.slice(1),10)-1, y=window.scrollY;
+  var tmp=document.createElement('div'); tmp.innerHTML=groupHtml(i);
+  el.parentNode.replaceChild(tmp.firstChild, el);
+  window.scrollTo(0,y);
+}
+function toggleGroup(g){ OPEN_G = OPEN_G===g ? '' : g; renderGroups(); if(OPEN_G){ var el=document.getElementById('grp-'+g); if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'start'}); },40); } }
+
+// ── tasks / notes ────────────────────────────────────────────
+function tasksFor(date){
+  return Object.keys(DB.tasks).map(function(k){ return DB.tasks[k]; }).filter(function(t){
+    if(t.deleted || !t.date || t.date>date) return false;
+    if(t.until && date>t.until) return false;
+    if(t.repeat==='daily') return true;
+    if(t.repeat==='weekly') return dowIdx(t.date)===dowIdx(date);
+    if(t.repeat==='monthly') return pd(t.date).getDate()===pd(date).getDate();
+    return t.date===date;
+  }).sort(function(a,b){ return (a.createdAt||'')<(b.createdAt||'')?-1:1; });
+}
+function isTaskDone(t,date){ return !!(t.done && t.done[date]); }
+var REP_LBL = { daily:['Every day','နေ့တိုင်း'], weekly:['Every week','အပတ်တိုင်း'], monthly:['Every month','လတိုင်း'] };
+function taskHtml(t,date,canDelete){
+  var d=isTaskDone(t,date);
+  return '<div class="task'+(d?' done':'')+'"><input type="checkbox"'+(d?' checked':'')+' onchange="toggleTask(\''+t.id+'\',\''+date+'\',this.checked)">'+
+    '<div style="flex:1;min-width:0"><div class="task-t">'+esc(t.text)+'</div><div class="task-meta">'+
+      (t.repeat&&t.repeat!=='none'?'<span class="badge">🔁 '+REP_LBL[t.repeat][0]+' · '+REP_LBL[t.repeat][1]+'</span>':'')+
+      (t.group?'<span class="badge" style="background:var(--brand-lt);color:var(--brand)">'+esc(gname(t.group))+'</span>':'')+
+      (d&&t.done[date]?'✓ '+esc(t.done[date]):'')+'</div></div>'+
+    (canDelete?'<button type="button" class="task-del" title="Delete" onclick="deleteTask(\''+t.id+'\',\''+date+'\')">🗑</button>':'')+'</div>';
+}
+function renderTodayTasks(){
+  var list=tasksFor(CK_DATE), el=document.getElementById('today-tasks');
+  el.innerHTML = list.length ? list.map(function(t){ return taskHtml(t,CK_DATE,false); }).join('') :
+    '<div class="empty" style="padding:10px">No tasks — add them in 📅 Calendar · ပြက္ခဒိန်တွင် ထည့်ပါ</div>';
+}
+function toggleTask(id,date,on){
+  if(!ME){ askName(); renderAllSoft(); return; }
+  var t=DB.tasks[id]; if(!t) return;
+  t.done=t.done||{};
+  if(on) t.done[date]=ME+' '+nowTs().slice(11,16); else delete t.done[date];
+  t.savedAt=nowTs(); queue('task',t); save(); renderAllSoft();
+}
+function addTask(){
+  if(!ME){ askName(); return; }
+  var txt=document.getElementById('task-text').value.trim();
+  if(!txt){ toast('⚠️ Type the task · လုပ်ရန် ရေးပါ'); return; }
+  var t={ id:uid(), date:CAL_SEL, text:txt, repeat:document.getElementById('task-repeat').value, group:document.getElementById('task-group').value,
+    done:{}, by:ME, createdAt:nowTs(), savedAt:nowTs(), deleted:false };
+  DB.tasks[t.id]=t; queue('task',t); save();
+  document.getElementById('task-text').value='';
+  renderDay(); renderCalendar(); renderTodayTasks();
+  toast('➕ Task added · ထည့်ပြီး');
+}
+function deleteTask(id,date){
+  var t=DB.tasks[id]; if(!t) return;
+  if(t.repeat && t.repeat!=='none' && t.date<date){
+    if(!confirm('Stop this repeating task from '+niceDate(date)+' on?\n(Earlier days keep it.)\nယနေ့မှစ၍ ရပ်မလား?')) return;
+    t.until=addDays(date,-1);
+  } else {
+    if(!confirm('Delete this task?\nဖျက်မှာ သေချာပါသလား?')) return;
+    t.deleted=true;
+  }
+  t.savedAt=nowTs(); queue('task',t); save(); renderDay(); renderCalendar(); renderTodayTasks();
+}
+function saveNote(){
+  if(!ME){ askName(); return; }
+  var txt=document.getElementById('day-note').value;
+  var n={ date:CAL_SEL, text:txt, by:ME, savedAt:nowTs() };
+  DB.notes[CAL_SEL]=n; queue('note',n); save(); renderDay(); renderCalendar();
+  toast('💾 Note saved · သိမ်းပြီး');
+}
+
+// ── calendar ─────────────────────────────────────────────────
+function calMove(d){ CAL_M+=d; if(CAL_M<0){ CAL_M=11; CAL_Y--; } if(CAL_M>11){ CAL_M=0; CAL_Y++; } renderCalendar(); }
+function selDay(d){ CAL_SEL=d; renderCalendar(); renderDay(); }
+function renderCalendar(){
+  document.getElementById('cal-title').textContent=MON[CAL_M]+' '+CAL_Y;
+  var first=new Date(CAL_Y,CAL_M,1), start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
+  var h=DOW.map(function(d,i){ return '<div class="cal-dow">'+d+'</div>'; }).join(''), t=today();
+  for(var i=0;i<42;i++){
+    var d=new Date(start); d.setDate(start.getDate()+i); var s=ymd(d);
+    if(i>=35 && d.getMonth()!==CAL_M) break;
+    var tk=tasksFor(s), open=tk.filter(function(x){ return !isTaskDone(x,s); }).length, st=dayStats(s), note=DB.notes[s]&&DB.notes[s].text;
+    h+='<div class="cal-day'+(d.getMonth()!==CAL_M?' other':'')+(s===t?' today':'')+(s===CAL_SEL?' sel':'')+'" onclick="selDay(\''+s+'\')">'+
+      '<div class="cal-n">'+d.getDate()+'</div><div class="cal-dots">'+
+      (tk.length?'<span class="cal-dot d-task">'+(open?open:'✓')+'</span>':'')+
+      (note?'<span class="cal-dot d-note">📝</span>':'')+
+      (st.issues.length?'<span class="cal-dot d-bad">⚠'+st.issues.length+'</span>':(st.done>=st.n?'<span class="cal-dot d-ok">✓</span>':''))+
+      '</div></div>';
+  }
+  document.getElementById('cal-grid').innerHTML=h;
+}
+function renderDay(){
+  var s=CAL_SEL, st=dayStats(s);
+  document.getElementById('day-title').innerHTML=niceDate(s)+(s===today()?' · Today':'')+'<span class="my">'+DOW_MY[dowIdx(s)]+'</span>';
+  document.getElementById('day-check').innerHTML='<div style="font-size:13px;padding:8px 10px;border-radius:8px;background:'+(st.done>=st.n?'var(--green-bg)':'var(--bg)')+'">'+
+    '✅ Checklist: <b>'+st.done+' / '+st.n+'</b> groups'+(st.issues.length?' · <b style="color:var(--red)">⚠ '+st.issues.length+' problems</b>':'')+
+    ' <button type="button" class="btn ghost sm" style="margin-left:6px" onclick="openChecklist(\''+s+'\')">Open · ဖွင့်ရန်</button>'+
+    (st.issues.length?'<div class="issue-chips">'+st.issues.map(function(x){ return '<span class="ichip">'+esc(gname(x.g))+': '+ISSUE_LBL[x.k][0]+'</span>'; }).join('')+'</div>':'')+'</div>';
+  var list=tasksFor(s);
+  document.getElementById('day-tasks').innerHTML=list.length?list.map(function(t){ return taskHtml(t,s,true); }).join(''):'<div class="empty" style="padding:8px">No tasks this day · လုပ်ရန် မရှိ</div>';
+  var n=DB.notes[s];
+  var ta=document.getElementById('day-note'); if(document.activeElement!==ta) ta.value=n?n.text:'';
+  document.getElementById('note-meta').textContent=n&&n.by?'by '+n.by+' · '+String(n.savedAt||'').slice(5,16):'';
+  document.getElementById('task-group').innerHTML='<option value="">All groups · အုပ်စုအားလုံး</option>'+groups().map(function(nm,i){ return '<option value="'+gid(i)+'">'+esc(nm)+'</option>'; }).join('');
+}
+function openChecklist(s){ document.getElementById('ck-date').value=s; setCheckDate(s); showPage('check'); }
+function renderCalendarIfOpen(){ if(document.getElementById('page-cal').style.display!=='none'){ renderCalendar(); renderDay(); } }
+
+// ── summary / graphs / history ───────────────────────────────
+function yn(c,q){ var v=c&&c[q.k]; if(!v) return '<span class="na">—</span>'; var bad=v===q.bad; var o=q.opts.filter(function(x){ return x[0]===v; })[0];
+  return '<span class="'+(bad?'no':v===q.mid?'':'ok')+'"'+(v===q.mid?' style="color:var(--amber);font-weight:800"':'')+'>'+(bad?'⚠ ':'')+(o?o[1]:v)+'</span>'; }
+function checkTable(rows, showDate){
+  return '<table><thead><tr>'+(showDate?'<th class="l">Date</th>':'')+'<th class="l">Group</th><th>Size<br><span class="my">အရွယ်</span></th><th>Born · age<br><span class="my">မွေးရက်</span></th><th>Racks · trays<br><span class="my">စင် · ဗန်း</span></th><th>🥄 Food<br><span class="my">အစာ</span></th><th>Flies<br><span class="my">ယင်</span></th><th>Rotten cactus<br><span class="my">ရှားစောင်း</span></th><th>Eggs<br><span class="my">ဥ</span></th><th>Mold<br><span class="my">မှို</span></th><th>Dead<br><span class="my">သေ</span></th><th>Condition<br><span class="my">အခြေအနေ</span></th><th class="l">By</th></tr></thead><tbody>'+
+    rows.map(function(r){ var c=r.c;
+      return '<tr>'+(showDate?'<td class="l" style="white-space:nowrap">'+(c?niceDate(c.date).slice(0,10):'—')+'</td>':'')+'<td class="l"><b>'+esc(gname(r.g))+'</b></td>'+
+        '<td>'+(c&&c.size!==''&&c.size!=null?'<b>#'+esc(c.size)+'</b>':'—')+'</td>'+
+        '<td style="white-space:nowrap;font-size:11.5px">'+(c&&c.born?esc(c.born.slice(5).replace('-','/'))+'/'+esc(c.born.slice(2,4))+'<div style="color:var(--muted)">'+esc((ageTxt(c.born,c.date).split(' · ')[1])||'')+'</div>':'—')+'</td>'+
+        '<td style="white-space:nowrap;font-size:11.5px">'+(c&&c.racks?'R'+esc(c.racks)+'<div style="color:var(--muted)">'+esc(c.trays)+' trays</div>':'—')+'</td>'+
+        '<td>'+(c&&c.spoons!==''?esc(c.spoons)+(c.spoonSize?' × '+spoonLbl(c.spoonSize):''):'—')+'</td>'+
+        QUESTIONS.map(function(q){ return '<td>'+yn(c,q)+(q.k==='dead'&&c&&c.dead==='yes'&&c.deadCount?' ('+esc(c.deadCount)+')':'')+'</td>'; }).join('')+
+        '<td class="l" style="font-size:11px">'+esc(c?c.employee:'')+(c&&c.notes?'<div style="color:var(--muted)">📝 '+esc(c.notes)+'</div>':'')+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+function renderSummary(){
+  var rows=groups().map(function(_,i){ var g=gid(i), best=null; Object.keys(DB.checks).forEach(function(k){ var c=DB.checks[k]; if(c.group===g && (!best||c.date>best.date)) best=c; }); return {g:g,c:best}; });
+  document.getElementById('sum-table').innerHTML=checkTable(rows,true);
+  document.getElementById('set-groups').value=groups().join('\n');
+  document.getElementById('set-url').value=DB.settings.url||SHEET_URL_DEFAULT||'';
+  renderGraphs();
+}
+function grLoad(){
+  if(window.Chart) return Promise.resolve(true); if(GR_LOADING) return GR_LOADING;
+  var u=['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'], i=0;
+  GR_LOADING=new Promise(function(res){ (function nx(){ if(i>=u.length){ GR_LOADING=null; res(false); return; } var s=document.createElement('script'); s.src=u[i++]; s.onload=function(){ res(!!window.Chart); }; s.onerror=nx; document.head.appendChild(s); })(); });
+  return GR_LOADING;
+}
+function grSet(d){ GR_DAYS=d; renderGraphs(); }
+function renderGraphs(){
+  GR_CHARTS.forEach(function(c){ try{ c.destroy(); }catch(e){} }); GR_CHARTS=[];
+  var days=[], t=today(); for(var i=GR_DAYS-1;i>=0;i--) days.push(addDays(t,-i));
+  var chip=function(v,l){ return '<button type="button" class="chip'+(GR_DAYS===v?' on':'')+'" onclick="grSet('+v+')">'+l+'</button>'; };
+  document.getElementById('graphs').innerHTML='<div class="chips">'+chip(14,'14 days')+chip(30,'30 days')+chip(90,'90 days')+'</div>'+
+    '<div class="gbox"><div class="gbox-t">⚠ Problems found each day <span class="my">နေ့စဉ် တွေ့ရှိသော ပြဿနာ</span></div><div class="gcw"><canvas id="g-iss"></canvas></div></div>'+
+    '<div class="gbox"><div class="gbox-t">🗄 Trays and worm size — each group now <span class="my">အုပ်စုအလိုက် ဗန်းနှင့် အရွယ်</span></div><div class="gcw" style="height:260px"><canvas id="g-trays"></canvas></div></div>'+
+    '<div class="gbox"><div class="gbox-t">✅ Groups checked each day <span class="my">နေ့စဉ် စစ်ပြီး အုပ်စု</span></div><div class="gcw" style="height:200px"><canvas id="g-done"></canvas></div></div>';
+  grLoad().then(function(ok){
+    if(!ok){ document.querySelectorAll('#graphs canvas').forEach(function(c){ c.parentNode.innerHTML='<div class="empty">Graphs need internet · အင်တာနက် လိုသည်</div>'; }); return; }
+    var lab=days.map(function(d){ var x=pd(d); return x.getDate()+'/'+(x.getMonth()+1); });
+    var base={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{maxRotation:0,autoSkip:true,font:{size:10}}},y:{beginAtZero:true,ticks:{font:{size:10}}}}};
+    var mk=function(id,cfg){ var el=document.getElementById(id); if(el) GR_CHARTS.push(new Chart(el,cfg)); };
+    var col={flies:'#6b7280',cactus:'#65a30d',eggs:'#f59f00',mold:'#0891b2',dead:'#d93025',cond:'#7c3aed'};
+    mk('g-iss',{type:'bar',data:{labels:lab,datasets:QUESTIONS.map(function(q){ return {label:ISSUE_LBL[q.k][0],data:days.map(function(d){ return groups().filter(function(_,i){ var c=getCk(d,gid(i)); return c&&c[q.k]===q.bad; }).length; }),backgroundColor:col[q.k]}; })},
+      options:Object.assign({},base,{scales:{x:{stacked:true,ticks:{maxRotation:0,autoSkip:true,font:{size:10}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}}}}})});
+    var latest=groups().map(function(nm,i){ var g=gid(i), best=null; Object.keys(DB.checks).forEach(function(k){ var c=DB.checks[k]; if(c.group===g && (!best||c.date>best.date)) best=c; }); return best; });
+    mk('g-trays',{type:'bar',data:{labels:groups().map(function(nm,i){ var c=latest[i]; return nm+(c&&c.size!==''&&c.size!=null?' (#'+c.size+')':''); }),datasets:[{label:'Trays',data:latest.map(function(c){ return c?parseFloat(c.trays)||0:0; }),backgroundColor:'#7c4a1ecc',borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:60,autoSkip:false,font:{size:10}}},y:{beginAtZero:true,ticks:{precision:0,font:{size:10}}}}}});
+    mk('g-done',{type:'bar',data:{labels:lab,datasets:[{label:'Groups checked',data:days.map(function(d){ return dayStats(d).done; }),backgroundColor:'#42b72a'}]},options:Object.assign({},base,{plugins:{legend:{display:false}},scales:{x:base.scales.x,y:{beginAtZero:true,max:groups().length,ticks:{precision:0,font:{size:10}}}}})});
+  });
+}
+function renderHistory(){
+  var dates={}; Object.keys(DB.checks).forEach(function(k){ dates[DB.checks[k].date]=1; });
+  var list=Object.keys(dates).sort().reverse().slice(0,60);
+  document.getElementById('hist').innerHTML = list.length ? list.map(function(d,ix){
+    var st=dayStats(d);
+    return '<details class="hist-day"'+(ix===0?' open':'')+'><summary>'+niceDate(d)+' <span style="font-weight:600;font-size:12px;color:var(--muted)">'+st.done+'/'+st.n+' checked</span>'+(st.issues.length?' <span class="ichip">⚠ '+st.issues.length+'</span>':' <span style="color:var(--green);font-size:12px">✓</span>')+'</summary>'+
+      '<div class="tbl-wrap">'+checkTable(groups().map(function(_,i){ return {g:gid(i),c:getCk(d,gid(i))}; }),false)+'</div>'+
+      (DB.notes[d]&&DB.notes[d].text?'<div style="padding:8px 12px;font-size:12.5px;background:#fffbeb">📝 '+esc(DB.notes[d].text)+'</div>':'')+'</details>';
+  }).join('') : '<div class="empty">No checks saved yet · မှတ်တမ်း မရှိသေး</div>';
+}
+function exportCSV(){
+  var rows=[['Date','Group','Employee','Born','Age (days)','Worm size','Rack numbers','Racks','Trays','Spoon #','Spoons','Flies','Rotten cactus','Enough eggs','Mold','Dead worms','Dead count','Condition','Notes','Saved at']];
+  Object.keys(DB.checks).map(function(k){ return DB.checks[k]; }).sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.group<b.group?-1:1); }).forEach(function(c){
+    var ad=c.born?Math.round((pd(c.date)-pd(c.born))/864e5):'';
+    rows.push([c.date,gname(c.group),c.employee,c.born||'',ad,c.size!==''&&c.size!=null?'#'+c.size:'',c.racks||'',c.rackCount||'',c.trays||'',spoonLbl(c.spoonSize),c.spoons,c.flies,c.cactus,c.eggs,c.mold,c.dead,c.deadCount,c.cond,c.notes,c.savedAt]); });
+  var csv=rows.map(function(r){ return r.map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff'+csv); a.download='SRR_Superworm_'+today()+'.csv'; a.click();
+}
+function saveSettings(){
+  var names=document.getElementById('set-groups').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!names.length){ toast('⚠️ Add at least one group'); return; }
+  DB.settings.groups=names;
+  var url=document.getElementById('set-url').value.trim(); var changed=url!==(DB.settings.url||'');
+  DB.settings.url=url; DB.settings.savedAt=nowTs();
+  queue('settings',{key:'settings',groups:DB.settings.groups,unit:DB.settings.unit,savedAt:DB.settings.savedAt}); save();
+  renderAll(); toast('💾 Settings saved · သိမ်းပြီး');
+  if(changed && url) loadAll(false);
+}
+
+// ── pages ────────────────────────────────────────────────────
+function showPage(p){
+  ['check','cal','sum','hist'].forEach(function(x){ document.getElementById('page-'+x).style.display=x===p?'block':'none'; document.getElementById('tab-'+x).classList.toggle('active',x===p); });
+  window.scrollTo(0,0);
+  if(p==='check') renderCheck();
+  if(p==='cal'){ renderCalendar(); renderDay(); }
+  if(p==='sum') renderSummary();
+  if(p==='hist') renderHistory();
+}
+function current(){ var p=['check','cal','sum','hist'].filter(function(x){ return document.getElementById('page-'+x).style.display!=='none'; })[0]; return p||'check'; }
+function renderAll(){ showPage(current()); }
+function renderAllSoft(){ var y=window.scrollY; var p=current(); if(p==='check') renderCheck(); if(p==='cal'){ renderCalendar(); renderDay(); } if(p==='sum') renderSummary(); if(p==='hist') renderHistory(); window.scrollTo(0,y); }
+
+// ── Google Sheet sync ────────────────────────────────────────
+// Every change goes into a queue on the phone and is sent one at a time;
+// nothing is lost when there is no signal. Re-sending is safe (the Sheet
+// replaces the row with the same id).
+function pill(t,bg){ var e=document.getElementById('sync-pill'); e.textContent='⬤ '+t; e.style.background=bg||'rgba(255,255,255,.2)'; }
+function queue(kind, rec){
+  DB.pending=DB.pending.filter(function(p){ return !(p.kind===kind && keyOf(kind,p.rec)===keyOf(kind,rec)); });
+  DB.pending.push({kind:kind, rec:JSON.parse(JSON.stringify(rec))});
+  save(); clearTimeout(queue._t); queue._t=setTimeout(sendNext, 800);
+  pillState();
+}
+function keyOf(kind,r){ return kind==='note'?r.date:kind==='settings'?'settings':r.id; }
+function pillState(){
+  if(!sheetUrl()){ pill('Not connected','rgba(0,0,0,.25)'); return; }
+  var n=DB.pending.length; if(n) pill(n+' to send','rgba(247,185,40,.55)'); else pill('Live ✓','rgba(66,183,42,.7)');
+}
+function sendNext(){
+  var url=sheetUrl(); if(!url || SENDING || !DB.pending.length){ pillState(); return; }
+  SENDING=true; var item=DB.pending[0];
+  fetch(url+'?action=save&kind='+item.kind+'&payload='+encodeURIComponent(JSON.stringify(item.rec)),{cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d || d.ok!==true) throw new Error((d&&d.error)||'not saved');
+      DB.pending=DB.pending.filter(function(p){ return p!==item && !(p.kind===item.kind && keyOf(p.kind,p.rec)===keyOf(item.kind,item.rec) && JSON.stringify(p.rec)===JSON.stringify(item.rec)); });
+      lastMod=d.lastModified||lastMod; save(); SENDING=false; sendNext();
+    })
+    .catch(function(){ SENDING=false; pill('Offline · '+DB.pending.length+' waiting','rgba(0,0,0,.3)'); setTimeout(sendNext, 15000); });
+}
+function mergeRemote(d){
+  var pend={}; DB.pending.forEach(function(p){ pend[p.kind+'|'+keyOf(p.kind,p.rec)]=1; });
+  (d.checks||[]).forEach(function(c){ if(!pend['check|'+c.id]) DB.checks[c.id]=c; });
+  (d.tasks||[]).forEach(function(t){ if(!pend['task|'+t.id]) DB.tasks[t.id]=t; });
+  (d.notes||[]).forEach(function(n){ if(!pend['note|'+n.date]) DB.notes[n.date]=n; });
+  if(d.settings && d.settings.groups && d.settings.groups.length && !pend['settings|settings']){ DB.settings.groups=d.settings.groups; DB.settings.unit=d.settings.unit||DB.settings.unit; }
+  save();
+}
+function loadAll(quiet){
+  var url=sheetUrl(); if(!url){ pillState(); return Promise.resolve(); }
+  if(!quiet) pill('Loading…','rgba(247,185,40,.55)');
+  return fetch(url+'?action=list&t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    if(!d || d.ok!==true){ pill('Sheet error','rgba(217,48,37,.6)'); return; }
+    var before=JSON.stringify([DB.checks,DB.tasks,DB.notes,DB.settings.groups]);
+    lastMod=d.lastModified||''; mergeRemote(d);
+    if(JSON.stringify([DB.checks,DB.tasks,DB.notes,DB.settings.groups])!==before) renderAllSoft();
+    pillState(); sendNext();
+  }).catch(function(){ pill('Offline','rgba(0,0,0,.3)'); });
+}
+function poll(){
+  var url=sheetUrl(); if(!url || document.hidden) return;
+  fetch(url+'?action=ping&t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.ok && d.lastModified && d.lastModified!==lastMod) loadAll(true); else pillState();
+    if(DB.pending.length) sendNext();
+  }).catch(function(){ pill('Offline','rgba(0,0,0,.3)'); });
+}
+function refreshNow(){ loadAll(false).then(function(){ toast('🔄 Up to date · နောက်ဆုံးဒေတာ'); }); }
+function checkForUpdate(){
+  if(location.protocol==='file:') return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+    var m=t&&t.match(/var APP_VERSION = '([^']+)'/); if(m && m[1]!==APP_VERSION && !DB.pending.length) location.reload(); }).catch(function(){});
+}
+
+// ── start ────────────────────────────────────────────────────
+DB=load();
+document.addEventListener('DOMContentLoaded',function(){
+  ME=lsGet('srr_sw_me')||''; document.getElementById('emp').value=ME;
+  CK_DATE=today(); document.getElementById('ck-date').value=CK_DATE;
+  var n=new Date(); CAL_Y=n.getFullYear(); CAL_M=n.getMonth(); CAL_SEL=CK_DATE;
+  renderCheck(); pillState();
+  loadAll(false);
+  setInterval(poll, POLL_MS);
+  setInterval(checkForUpdate, 10*60000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ if(FOLLOW_TODAY && CK_DATE!==today()){ document.getElementById('ck-date').value=today(); setCheckDate(today()); } poll(); } });
+  window.addEventListener('online',function(){ sendNext(); poll(); });
+});
+</script>
+</body>
+</html>
